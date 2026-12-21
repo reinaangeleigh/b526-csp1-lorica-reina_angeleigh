@@ -79,7 +79,7 @@ public class ArtistRepositoryImpl implements ArtistRepository {
 
     @Override
     public boolean update(Artist artist) {
-        String query = "UPDATE artists SET name = ? WHERE id = ?";
+        String query = "UPDATE artists SET name = ? WHERE id = ? AND is_archived = 0";
 
         try (Connection conn = dbConnection.connect();
              PreparedStatement prep = conn.prepareStatement(query)) {
@@ -103,14 +103,18 @@ public class ArtistRepositoryImpl implements ArtistRepository {
             prep.setInt(1, id);
             return prep.executeUpdate() > 0;
         } catch (SQLException e) {
-            System.out.println("Repository Error (deleteById): " + e.getMessage());
+            if (e.getErrorCode() == 1451) {
+                System.out.println("Cannot delete artist: albums are still linked to it.");
+            } else {
+                System.out.println("Repository Error (deleteById): " + e.getMessage());
+            }
             return false;
         }
     }
 
     @Override
     public boolean archiveById(int id) {
-        String query = "UPDATE artists SET is_archived = 1 WHERE id = ?";
+        String query = "UPDATE artists SET is_archived = 1 WHERE id = ? AND is_archived = 0";
 
         try (Connection conn = dbConnection.connect();
              PreparedStatement prep = conn.prepareStatement(query)) {
@@ -125,7 +129,7 @@ public class ArtistRepositoryImpl implements ArtistRepository {
 
     @Override
     public boolean restoreById(int id) {
-        String query = "UPDATE artists SET is_archived = 0 WHERE id = ?";
+        String query = "UPDATE artists SET is_archived = 0 WHERE id = ? AND is_archived = 1";
 
         try (Connection conn = dbConnection.connect();
              PreparedStatement prep = conn.prepareStatement(query)) {
