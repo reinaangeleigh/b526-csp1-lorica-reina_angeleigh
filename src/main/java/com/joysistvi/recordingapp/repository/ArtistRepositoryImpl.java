@@ -9,6 +9,8 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
+// IS-A Relationship
+// HAS-A Relationship
 public class ArtistRepositoryImpl implements ArtistRepository {
 
     // Composition
@@ -18,7 +20,6 @@ public class ArtistRepositoryImpl implements ArtistRepository {
     public ArtistRepositoryImpl(DbConnection dbConnection) {
         this.dbConnection = dbConnection;
     }
-
 
     @Override
     public List<Artist> findAllActive() {
@@ -104,7 +105,7 @@ public class ArtistRepositoryImpl implements ArtistRepository {
             return prep.executeUpdate() > 0;
         } catch (SQLException e) {
             if (e.getErrorCode() == 1451) {
-                System.out.println("Cannot delete artist: albums are still linked to it.");
+                System.out.println("Cannot delete artist: albums are still linked to it. Archive or delete those albums first.");
             } else {
                 System.out.println("Repository Error (deleteById): " + e.getMessage());
             }
@@ -114,7 +115,7 @@ public class ArtistRepositoryImpl implements ArtistRepository {
 
     @Override
     public boolean archiveById(int id) {
-        String query = "UPDATE artists SET is_archived = 1 WHERE id = ? AND is_archived = 0";
+        String query = "UPDATE artists SET is_archived = 1 WHERE id = ?";
 
         try (Connection conn = dbConnection.connect();
              PreparedStatement prep = conn.prepareStatement(query)) {
@@ -129,7 +130,7 @@ public class ArtistRepositoryImpl implements ArtistRepository {
 
     @Override
     public boolean restoreById(int id) {
-        String query = "UPDATE artists SET is_archived = 0 WHERE id = ? AND is_archived = 1";
+        String query = "UPDATE artists SET is_archived = 0 WHERE id = ?";
 
         try (Connection conn = dbConnection.connect();
              PreparedStatement prep = conn.prepareStatement(query)) {

@@ -67,6 +67,7 @@ public class ArtistView {
         }
     }
 
+
     public void displayAllArtists() {
         printArtistTable("\n----- Active Artists -----", artistService.getAllActiveArtists(), "No active artists found.");
     }
@@ -127,7 +128,7 @@ public class ArtistView {
         if (deleted) {
             System.out.println("Artist ID " + id + " deleted successfully!");
         } else {
-            System.out.println("No artist deleted (check ID or input).");
+            System.out.println("No artist deleted (check ID or linked albums).");
         }
     }
 
